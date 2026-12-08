@@ -85,6 +85,34 @@ function listaWydarzen(kod) {
     <div class="pod">${esc(w.opis)}</div></div>`).join('');
 }
 
+// ---------- Łowca okazji ----------
+let lowcaNr = -1;
+function lowca() {
+  const l = dane.okazje || [];
+  const ile = l[0] ? l[0]['ile spełniło'] : 0;
+  const btn = `<button id="szukaj" class="wielki" aria-label="Pokaż okazję"><span>${lowcaNr < 0 ? 'Szukaj' : 'Dalej'}</span></button>`;
+  if (!l.length) return `<div class="srodek">${btn}<p class="pod">Łowca jeszcze nie szukał albo dziś żadna spółka nie spełniła wszystkich warunków.<br>Szuka w dni robocze ok. 21:00.</p></div>`;
+  if (lowcaNr < 0) return `<div class="srodek">${btn}
+    <p class="pod">Dziś wszystkie warunki spełniło <b>${esc(ile)}</b> z ${dane.ileSpolek} spółek. Kliknij, a pokażę je po kolei – od największego potencjału.</p></div>
+    <div class="karta"><div class="nazwa" style="font-size:15px">Warunki (wszystkie naraz)</div><div class="pod" style="line-height:1.7">
+    • wynik łączny w górnej połowie rynku<br>• kurs rośnie (momentum ≥ 55, zwrot 12-1 mies. &gt; 0)<br>• jakość ≥ 50 (rentowność)<br>
+    • przychody r/r ≥ 5% lub zysk operacyjny r/r ≥ 10% (ostatnie 4 kwartały)<br>• dług finansowy netto / EBITDA &lt; 3<br>• średni obrót ≥ 1 mln zł dziennie<br>
+    <b>Potencjał</b> = wycena 30% + wzrost 25% + momentum 25% + jakość 20%.</div></div>`;
+  const k = l[lowcaNr % l.length];
+  const pasek = (n, v) => { const p = num(v); return `<div class="pasek">${n}<div class="tor"><i style="width:${p ?? 0}%;background:${kolor(p)}"></i></div><b>${p ?? '–'}</b></div>`; };
+  const m = (n, v, j) => `<div>${n}<b>${v === '' || v == null ? 'bd.' : esc(v) + (j || '')}</b></div>`;
+  const ryz = String(k.ryzyka || '').split('\n').filter(Boolean);
+  return `<div class="srodek">${btn}<p class="pod">${lowcaNr % l.length + 1} z ${l.length} · dane z ${esc(k.data)}</p></div>
+    <div class="karta"><div class="wiersz" style="cursor:default">${kolo(k['potencjał'])}
+      <div><div class="nazwa">${esc(k.nazwa)}</div><div class="pod">${esc(k.kod)} · kurs ${esc(k.kurs)} zł · wynik łączny ${esc(k.wynik)}/100</div></div></div>
+      <div class="paski">${pasek('Wycena', k.value)}${pasek('Wzrost', k.wzrost)}${pasek('Momentum', k.momentum)}${pasek('Jakość', k.jakosc)}</div></div>
+    ${k.teza ? `<h2>Teza</h2><div class="karta"><div style="font-size:15px;line-height:1.5">${esc(k.teza)}</div></div>` : ''}
+    ${ryz.length ? `<h2>Ryzyka</h2><div class="karta">${ryz.map(r => `<div class="pod" style="font-size:14px;margin:4px 0">⚠️ ${esc(r)}</div>`).join('')}</div>` : ''}
+    <h2>Liczby</h2><div class="karta metryki">${m('Zwrot 12-1 mies.', k['mom 12-1 %'], '%')}${m('Przychody r/r', k['przychody r/r %'], '%')}${m('Zysk operacyjny r/r', k['EBIT r/r %'], '%')}${m('C/Z', k['C/Z'])}${m('EV/EBITDA', k['EV/EBITDA'])}${m('ROE', k.ROE, '%')}${m('Dług fin./EBITDA', k['dług fin./EBITDA'])}${m('Średni obrót', k['średni obrót mln zł'], ' mln zł')}</div>
+    <p class="pod" style="text-align:center"><a href="https://www.biznesradar.pl/notowania/${esc(k.kod)}" target="_blank" rel="noopener" style="color:var(--czerwony)">Zobacz spółkę na BiznesRadar →</a></p>
+    <p class="pod" style="text-align:center">To kandydat do własnej analizy, nie rekomendacja zakupu.</p>`;
+}
+
 // ---------- ekrany ----------
 function rysuj() {
   $('#wstecz').hidden = !otwarty;
@@ -112,12 +140,19 @@ function rysuj() {
           ${[o.momentum, o.value, o.jakosc].map(t => { const [a, b] = String(t).split(' | '); return `<div>${esc(a)}<b>${esc(b || '')}</b></div>`; }).join('')}
         </div>${kontekstLinia(o.kod)}</div>`;
     }).join('') + `<p class="pod" style="text-align:center">„vs WIG” = o ile punktów procentowych lepiej (+) lub gorzej (–) od WIG.<br>Aktualizacja: ${esc(akt)}</p>`;
+  } else if (zakladka === 'lowca') {
+    widok.innerHTML = lowca();
+    const b = $('#szukaj'); if (b) b.onclick = () => { lowcaNr++; widok.innerHTML = lowca(); rysujLowcaPonownie(); };
   } else {
     widok.innerHTML = `<div class="karta"><table>${(dane.top || []).map((r, i) => `<tr><td class="n">${i + 1}</td>
       <td><b>${esc(r.kod)}</b> <span class="pod">${esc(r.nazwa)}</span></td><td>${esc(r.wynik)}</td></tr>`).join('')}</table></div>
       <p class="pod" style="text-align:center">20 najwyżej ocenianych spółek dziś (wynik 0–100).<br>To nie jest rekomendacja zakupu.</p>`;
   }
   widok.querySelectorAll('[data-kod]').forEach(el => el.onclick = () => { otwarty = el.dataset.kod; history.pushState({ k: otwarty }, ''); rysuj(); scrollTo(0, 0); });
+}
+
+function rysujLowcaPonownie() {
+  const b = $('#szukaj'); if (b) b.onclick = () => { lowcaNr++; widok.innerHTML = lowca(); rysujLowcaPonownie(); b.blur(); };
 }
 
 function karta(kod) {

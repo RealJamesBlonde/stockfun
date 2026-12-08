@@ -42,3 +42,8 @@ svg.wykres { width:100%; height:120px; display:block; }
 input { width:100%; font:inherit; font-size:16px; padding:12px; border-radius:10px; border:1px solid var(--linia); background:var(--karta); color:var(--tekst); margin:12px 0; }
 .przycisk { width:100%; font:inherit; font-size:16px; font-weight:600; padding:12px; border:0; border-radius:10px; background:var(--czerwony); color:#fff; }
 footer { color:var(--szary); font-size:11px; text-align:center; padding:0 16px calc(env(safe-area-inset-bottom) + 16px); }
+.srodek { text-align:center; padding:14px 0 6px; }
+.wielki { width:150px; height:150px; border-radius:50%; border:0; font:inherit; font-size:20px; font-weight:800; color:#fff; letter-spacing:.03em;
+  background:radial-gradient(circle at 35% 30%, #ff6b6e, #e5383b 55%, #a4161a); box-shadow:0 10px 30px rgba(229,56,59,.45), inset 0 -6px 14px rgba(0,0,0,.25); cursor:pointer; }
+.wielki:active { transform:scale(.95); box-shadow:0 4px 14px rgba(229,56,59,.5); }
+#zakladki button { font-size:14px; }
