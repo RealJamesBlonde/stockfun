@@ -1,7 +1,7 @@
 // ===== STOCKFUN – aplikacja na telefon =====
 // Dane pochodzą z Twojego Apps Script (projekt Stockfun). Klucz NIE jest w kodzie –
 // aplikacja pyta o niego raz i zapamiętuje go na tym urządzeniu.
-const ADRES = 'WKLEJ_ADRES_EXEC';
+const ADRES = 'https://script.google.com/macros/s/AKfycbyiEcqc6mxdwqQnTkbEOZEwCuvWt_BVhMD29wzXwB2iE32rMTFiwo4fwNjHZ48MMGK-/exec';
 const KK = 'stockfun-klucz', KOPIA = 'stockfun-kopia';
 
 const $ = s => document.querySelector(s);
