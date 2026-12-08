@@ -1,0 +1,44 @@
+:root { --tlo:#141821; --karta:#1d2230; --tekst:#eef0f4; --szary:#8b93a7; --linia:#2a3142; --czerwony:#e5383b; --zielony:#2bb673; --zolty:#e0a526; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+[hidden] { display:none !important; }
+html,body { margin:0; background:var(--tlo); color:var(--tekst); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:4px; background:var(--tlo);
+  padding:calc(env(safe-area-inset-top) + 10px) 10px 6px; }
+header h1 { flex:1; margin:0 6px; font-size:22px; font-weight:700; }
+header h1::before { content:"🦖 "; }
+header button { font:inherit; font-size:24px; border:0; background:none; color:var(--czerwony); width:44px; height:44px; border-radius:12px; }
+header #wstecz { font-size:34px; }
+header button:active { background:var(--linia); }
+#zakladki { position:sticky; top:calc(env(safe-area-inset-top) + 60px); z-index:4; display:flex; gap:6px; padding:6px 12px 10px; background:var(--tlo); border-bottom:1px solid var(--linia); }
+#zakladki button { flex:1; font:inherit; font-size:15px; padding:9px 4px; border-radius:10px; border:1px solid var(--linia); background:var(--karta); color:var(--szary); }
+#zakladki button.aktywna { background:var(--czerwony); border-color:var(--czerwony); color:#fff; font-weight:600; }
+main { padding:12px 12px 24px; max-width:720px; margin:0 auto; }
+.info { color:var(--szary); text-align:center; margin-top:40px; line-height:1.5; }
+.karta { background:var(--karta); border-radius:16px; padding:14px; margin-bottom:12px; border:1px solid var(--linia); }
+.wiersz { display:flex; align-items:center; gap:12px; cursor:pointer; }
+.wiersz:active { opacity:.7; }
+.kolo { flex:none; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; font-size:20px; font-weight:800;
+  background:conic-gradient(var(--k) calc(var(--p) * 1%), var(--linia) 0); position:relative; }
+.kolo::after { content:""; position:absolute; inset:6px; border-radius:50%; background:var(--karta); }
+.kolo span { position:relative; z-index:1; }
+.nazwa { font-weight:650; font-size:17px; }
+.pod { color:var(--szary); font-size:13px; margin-top:3px; }
+.ocena { display:inline-block; font-size:12px; font-weight:700; padding:3px 8px; border-radius:20px; margin-left:6px; vertical-align:2px; }
+.mocna { background:rgba(43,182,115,.18); color:var(--zielony); } .neutralna { background:rgba(224,165,38,.16); color:var(--zolty); } .slaba { background:rgba(229,56,59,.18); color:var(--czerwony); }
+.paski { margin-top:12px; display:grid; gap:7px; }
+.pasek { display:grid; grid-template-columns:92px 1fr 34px; align-items:center; gap:8px; font-size:13px; color:var(--szary); }
+.pasek .tor { height:8px; border-radius:6px; background:var(--linia); overflow:hidden; }
+.pasek .tor i { display:block; height:100%; border-radius:6px; }
+.pasek b { color:var(--tekst); text-align:right; font-weight:600; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+td { padding:8px 4px; border-bottom:1px solid var(--linia); }
+td:last-child { text-align:right; font-weight:600; }
+td.n { color:var(--szary); width:28px; }
+h2 { font-size:15px; color:var(--szary); font-weight:600; margin:18px 4px 8px; text-transform:uppercase; letter-spacing:.04em; }
+.metryki { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.metryki div { background:var(--tlo); border-radius:10px; padding:9px 10px; font-size:13px; color:var(--szary); }
+.metryki b { display:block; color:var(--tekst); font-size:16px; margin-top:2px; }
+svg.wykres { width:100%; height:120px; display:block; }
+input { width:100%; font:inherit; font-size:16px; padding:12px; border-radius:10px; border:1px solid var(--linia); background:var(--karta); color:var(--tekst); margin:12px 0; }
+.przycisk { width:100%; font:inherit; font-size:16px; font-weight:600; padding:12px; border:0; border-radius:10px; background:var(--czerwony); color:#fff; }
+footer { color:var(--szary); font-size:11px; text-align:center; padding:0 16px calc(env(safe-area-inset-bottom) + 16px); }

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141821">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Stockfun</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="ikona-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <button id="wstecz" aria-label="Wstecz" hidden>‹</button>
+    <h1 id="tytul">Stockfun</h1>
+    <button id="odswiez" aria-label="Odśwież">↻</button>
+  </header>
+  <nav id="zakladki">
+    <button data-z="akcje" class="aktywna">Akcje</button>
+    <button data-z="etf">ETF-y</button>
+    <button data-z="rynek">Top rynku</button>
+  </nav>
+  <main id="widok"><p class="info">Wczytuję…</p></main>
+  <footer>Narzędzie analityczne i edukacyjne – nie porada inwestycyjna.</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

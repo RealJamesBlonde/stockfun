@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#141821"/>
+  <polyline points="60,400 150,350 220,375 300,290 370,310 455,200" fill="none" stroke="#2f3a4d" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#e5383b">
+    <path d="M70 300 C 120 270, 170 250, 215 245 L 225 300 C 170 300, 120 305, 70 300 Z"/>
+    <ellipse cx="260" cy="275" rx="80" ry="62"/>
+    <path d="M285 230 L 330 165 L 370 185 L 335 265 Z"/>
+    <path d="M310 130 Q 318 100 360 98 L 425 104 Q 448 108 448 130 L 446 150 L 380 152 L 380 165 L 440 165 Q 440 190 415 192 L 345 192 Q 312 190 310 160 Z"/>
+    <path d="M318 262 L 352 270 L 356 284 L 344 280 L 318 276 Z"/>
+    <path d="M225 310 L 250 310 L 245 385 L 275 392 L 272 404 L 220 404 Z"/>
+    <path d="M285 310 L 315 300 L 318 380 L 348 388 L 345 400 L 292 400 Z"/>
+  </g>
+  <circle cx="392" cy="124" r="9" fill="#141821"/>
+</svg>
