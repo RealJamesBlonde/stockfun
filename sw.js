@@ -1,5 +1,5 @@
 // Service worker: instalacja na telefonie + działanie bez internetu (najpierw sieć, potem kopia).
-const CACHE = 'stockfun-v2';
+const CACHE = 'stockfun-v3';
 const PLIKI = ['./', './index.html', './style.css', './app.js', './manifest.json', './ikona-192.png', './ikona-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PLIKI.map(u => new Request(u, { cache: 'no-cache' })))));

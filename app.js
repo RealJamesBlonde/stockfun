@@ -63,6 +63,28 @@ function wykres(h) {
     <p class="pod">Wynik łączny dzień po dniu (${esc(h[0].data)} – ${esc(h[h.length - 1].data)}). Linie: 70 = mocna, 30 = słaba.</p>`;
 }
 
+// ---------- wydarzenia i kontekst ----------
+const wyd = kod => (dane.wydarzenia || []).filter(w => w.kod === kod);
+const flaga = kod => wyd(kod).some(w => Number(w.waga) >= 4 && (Date.now() - new Date(w.data.replace(' ', 'T'))) < 7 * 864e5);
+const strzalka = k => k === '+' ? '<span style="color:var(--zielony)">▲</span>' : k === '-' ? '<span style="color:var(--czerwony)">▼</span>' : '<span style="color:var(--szary)">●</span>';
+const kropki = w => '●'.repeat(Number(w) || 1) + '<span style="opacity:.25">' + '●'.repeat(5 - (Number(w) || 1)) + '</span>';
+function ostatnie(kod) {
+  const w = wyd(kod).find(x => Number(x.waga) >= 2) || wyd(kod)[0];
+  return w ? `<div class="pod" style="margin-top:8px">${strzalka(w.kierunek)} ${esc(w.opis || w['tytuł'])}</div>` : '';
+}
+function kontekstLinia(kod) {
+  const k = (dane.kontekst || {})[kod];
+  return k && k.zdanie ? `<div class="pod" style="margin-top:6px">🌍 ${esc(k.zdanie)}</div>` : '';
+}
+function listaWydarzen(kod) {
+  const l = wyd(kod);
+  if (!l.length) return '<p class="pod">Brak komunikatów z ostatnich 90 dni (zbieranie trwa od dziś).</p>';
+  return l.slice(0, 30).map(w => `<div style="padding:9px 0;border-bottom:1px solid var(--linia)">
+    <div style="font-size:14px">${strzalka(w.kierunek)} <a href="${esc(w.link)}" target="_blank" rel="noopener" style="color:var(--tekst)">${esc(w['tytuł'])}</a></div>
+    <div class="pod">${esc(w.data.slice(0, 10))} · ${esc(w['źródło'])} · ${esc(w.typ)} · waga <span style="color:var(--czerwony)">${kropki(w.waga)}</span></div>
+    <div class="pod">${esc(w.opis)}</div></div>`).join('');
+}
+
 // ---------- ekrany ----------
 function rysuj() {
   $('#wstecz').hidden = !otwarty;
@@ -76,9 +98,9 @@ function rysuj() {
     const akcje = obs.filter(o => o.typ === 'akcja').sort((a, b) => num(b['średnia 10 dni']) - num(a['średnia 10 dni']));
     widok.innerHTML = akcje.map(o => `<div class="karta"><div class="wiersz" data-kod="${esc(o.kod)}">
         ${kolo(o['średnia 10 dni'])}
-        <div><div class="nazwa">${esc(o.nazwa)}<span class="ocena ${klasa(o.ocena)}">${esc(o.ocena)}</span></div>
+        <div><div class="nazwa">${flaga(o.kod) ? '🚩 ' : ''}${esc(o.nazwa)}<span class="ocena ${klasa(o.ocena)}">${esc(o.ocena)}</span></div>
         <div class="pod">${esc(o.kod)} · kurs ${esc(o.kurs)} zł · miejsce na rynku: ${esc(o['miejsce na rynku'])}/100 · trend ${esc(o['trend (vs 20 sesji temu)'])}</div></div>
-      </div>${paski(o)}</div>`).join('') +
+      </div>${paski(o)}${ostatnie(o.kod)}${kontekstLinia(o.kod)}</div>`).join('') +
       `<p class="pod" style="text-align:center">Wynik = średnia z 10 dni, względem ${dane.ileSpolek} spółek z WIG20, mWIG40 i sWIG80.<br>Aktualizacja: ${esc(akt)}</p>`;
   } else if (zakladka === 'etf') {
     const etf = obs.filter(o => o.typ === 'ETF');
@@ -88,7 +110,7 @@ function rysuj() {
         <div class="pod">${esc(o.kod)}</div>
         <div class="metryki" style="margin-top:10px">
           ${[o.momentum, o.value, o.jakosc].map(t => { const [a, b] = String(t).split(' | '); return `<div>${esc(a)}<b>${esc(b || '')}</b></div>`; }).join('')}
-        </div></div>`;
+        </div>${kontekstLinia(o.kod)}</div>`;
     }).join('') + `<p class="pod" style="text-align:center">„vs WIG” = o ile punktów procentowych lepiej (+) lub gorzej (–) od WIG.<br>Aktualizacja: ${esc(akt)}</p>`;
   } else {
     widok.innerHTML = `<div class="karta"><table>${(dane.top || []).map((r, i) => `<tr><td class="n">${i + 1}</td>
@@ -113,7 +135,9 @@ function karta(kod) {
     <h2>Jakość</h2><div class="karta metryki">${m('ROE', s.ROE && s.ROE + '%')}${m('ROA', s.ROA && s.ROA + '%')}${m('Marża operacyjna', s['marża op.'] && s['marża op.'] + '%')}</div>
     <h2>Ryzyko</h2><div class="karta metryki">${m('Dług fin. netto / EBITDA', s['dług fin./EBITDA'])}${m('Zmienność roczna', s['zmienność'] && s['zmienność'] + '%')}</div>
     ${s['brakujące dane'] ? `<p class="pod">Niepełne dane: ${esc(s['brakujące dane'])} (zmienność liczy się od 20 sesji historii).</p>` : ''}
-    <p class="pod">Komunikaty spółki i newsy pojawią się tu w kolejnej wersji.</p>`;
+    <h2>Kontekst: sektor i polityka</h2><div class="karta">${kontekstLinia(kod) || '<p class="pod">Pojawi się po pierwszym zbieraniu (dni robocze ok. 18:00).</p>'}</div>
+    <h2>Komunikaty i newsy (90 dni)</h2><div class="karta">${listaWydarzen(kod)}</div>
+    <p class="pod">▲ dobre dla spółki · ▼ złe · ● neutralne. Waga ●●●●● = może istotnie zmienić wycenę. 🚩 = ważne wydarzenie z ostatnich 7 dni.</p>`;
 }
 
 // ---------- nawigacja ----------
