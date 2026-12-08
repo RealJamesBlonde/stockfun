@@ -95,9 +95,9 @@ function lowca() {
   if (lowcaNr < 0) return `<div class="srodek">${btn}
     <p class="pod">Dziś wszystkie warunki spełniło <b>${esc(ile)}</b> z ${dane.ileSpolek} spółek. Kliknij, a pokażę je po kolei – od największego potencjału.</p></div>
     <div class="karta"><div class="nazwa" style="font-size:15px">Warunki (wszystkie naraz)</div><div class="pod" style="line-height:1.7">
-    • wynik łączny w górnej połowie rynku<br>• kurs rośnie (momentum ≥ 55, zwrot 12-1 mies. &gt; 0)<br>• jakość ≥ 50 (rentowność)<br>
+    • wynik łączny w górnej połowie rynku<br>• kurs rośnie (momentum ≥ 55, zwrot 12-1 mies. &gt; 0), ale bez „pionowego wystrzału” (maks. +200% w rok i +50% w 3 mies.)<br>• jakość ≥ 50 (rentowność)<br>
     • przychody r/r ≥ 5% lub zysk operacyjny r/r ≥ 10% (ostatnie 4 kwartały)<br>• dług finansowy netto / EBITDA &lt; 3<br>• średni obrót ≥ 1 mln zł dziennie<br>
-    <b>Potencjał</b> = wycena 30% + wzrost 25% + momentum 25% + jakość 20%.</div></div>`;
+    <b>Potencjał</b> = wycena 30% + wzrost 25% + momentum 25% + jakość 20%; −10 pkt, gdy zysk wygląda na jednorazowy.</div></div>`;
   const k = l[lowcaNr % l.length];
   const pasek = (n, v) => { const p = num(v); return `<div class="pasek">${n}<div class="tor"><i style="width:${p ?? 0}%;background:${kolor(p)}"></i></div><b>${p ?? '–'}</b></div>`; };
   const m = (n, v, j) => `<div>${n}<b>${v === '' || v == null ? 'bd.' : esc(v) + (j || '')}</b></div>`;
@@ -105,10 +105,10 @@ function lowca() {
   return `<div class="srodek">${btn}<p class="pod">${lowcaNr % l.length + 1} z ${l.length} · dane z ${esc(k.data)}</p></div>
     <div class="karta"><div class="wiersz" style="cursor:default">${kolo(k['potencjał'])}
       <div><div class="nazwa">${esc(k.nazwa)}</div><div class="pod">${esc(k.kod)} · kurs ${esc(k.kurs)} zł · wynik łączny ${esc(k.wynik)}/100</div></div></div>
-      <div class="paski">${pasek('Wycena', k.value)}${pasek('Wzrost', k.wzrost)}${pasek('Momentum', k.momentum)}${pasek('Jakość', k.jakosc)}</div></div>
+      <div class="paski">${pasek('Wycena', k.value)}${pasek('Wzrost', k.wzrost)}${pasek('Momentum', k.momentum)}${pasek('Jakość', k.jakosc)}</div>${String(k.uwagi || '').split('\n').filter(Boolean).map(u => `<div class="pod" style="color:var(--zolty);margin-top:8px">⚠️ ${esc(u)} (potencjał obniżony o 10 pkt)</div>`).join('')}</div>
     ${k.teza ? `<h2>Teza</h2><div class="karta"><div style="font-size:15px;line-height:1.5">${esc(k.teza)}</div></div>` : ''}
     ${ryz.length ? `<h2>Ryzyka</h2><div class="karta">${ryz.map(r => `<div class="pod" style="font-size:14px;margin:4px 0">⚠️ ${esc(r)}</div>`).join('')}</div>` : ''}
-    <h2>Liczby</h2><div class="karta metryki">${m('Zwrot 12-1 mies.', k['mom 12-1 %'], '%')}${m('Przychody r/r', k['przychody r/r %'], '%')}${m('Zysk operacyjny r/r', k['EBIT r/r %'], '%')}${m('C/Z', k['C/Z'])}${m('EV/EBITDA', k['EV/EBITDA'])}${m('ROE', k.ROE, '%')}${m('Dług fin./EBITDA', k['dług fin./EBITDA'])}${m('Średni obrót', k['średni obrót mln zł'], ' mln zł')}</div>
+    <h2>Liczby</h2><div class="karta metryki">${m('Zwrot 3 mies.', k['zwrot 3m %'], '%')}${m('Zwrot 12 mies.', k['zwrot 12m %'], '%')}${m('Zwrot 12-1 mies.', k['mom 12-1 %'], '%')}${m('Przychody r/r', k['przychody r/r %'], '%')}${m('Zysk operacyjny r/r', k['EBIT r/r %'], '%')}${m('C/Z', k['C/Z'])}${m('EV/EBITDA', k['EV/EBITDA'])}${m('ROE', k.ROE, '%')}${m('Dług fin./EBITDA', k['dług fin./EBITDA'])}${m('Średni obrót', k['średni obrót mln zł'], ' mln zł')}</div>
     <p class="pod" style="text-align:center"><a href="https://www.biznesradar.pl/notowania/${esc(k.kod)}" target="_blank" rel="noopener" style="color:var(--czerwony)">Zobacz spółkę na BiznesRadar →</a></p>
     <p class="pod" style="text-align:center">To kandydat do własnej analizy, nie rekomendacja zakupu.</p>`;
 }
